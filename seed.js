@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('./src/models/User'); // Ensure these paths are correct for your folder structure
 const Transaction = require('./src/models/Transaction');
+const Offer = require('./src/models/Offer');
+const Service = require('./src/models/Service');
+const QuickAction = require('./src/models/QuickAction');
 
 const seedUsers = async () => {
   try {
@@ -17,6 +20,9 @@ const seedUsers = async () => {
     // Wipe existing data for a clean slate
     await User.deleteMany();
     await Transaction.deleteMany();
+    await Offer.deleteMany();
+await Service.deleteMany();
+await QuickAction.deleteMany();
     console.log('🧹 Existing users & transactions cleared.');
 
     // Security Setup
@@ -78,6 +84,95 @@ const seedUsers = async () => {
     ];
 
     await User.insertMany(usersToCreate);
+
+    // SERVICES
+await Service.insertMany([
+  {
+    title: 'Recharge',
+    icon: 'mobile',
+    route: '/recharge',
+    order: 1,
+  },
+  {
+    title: 'Electricity',
+    icon: 'bolt',
+    route: '/electricity',
+    order: 2,
+  },
+  {
+    title: 'Gas Bill',
+    icon: 'flame',
+    route: '/gas',
+    order: 3,
+  },
+  {
+    title: 'Water Bill',
+    icon: 'droplet',
+    route: '/water',
+    order: 4,
+  },
+  {
+    title: 'Cable TV',
+    icon: 'tv',
+    route: '/cable',
+    order: 5,
+  },
+  {
+    title: 'Data Cards',
+    icon: 'sim',
+    route: '/data-cards',
+    order: 6,
+  },
+  {
+    title: 'DTH',
+    icon: 'satellite',
+    route: '/dth',
+    order: 7,
+  },
+]);
+
+// QUICK ACTIONS
+await QuickAction.insertMany([
+  {
+    title: 'Pay',
+    icon: 'send',
+    route: '/pay',
+    order: 1,
+  },
+  {
+    title: 'Receive',
+    icon: 'download',
+    route: '/receive',
+    order: 2,
+  },
+  {
+    title: 'History',
+    icon: 'history',
+    route: '/history',
+    order: 3,
+  },
+  {
+    title: 'Offers',
+    icon: 'offer',
+    route: '/offers',
+    order: 4,
+  },
+]);
+
+// OFFERS
+await Offer.insertMany([
+  {
+    title: 'FASTag - Coming Soon',
+    subtitle:
+      'Link your vehicle & pay tolls automatically',
+    image:
+      'https://dummyimage.com/600x200/7c3aed/ffffff',
+    buttonText: 'Notify Me',
+    route: '/fastag',
+    order: 1,
+  },
+]);
+
 
     console.log('\n' + '='.repeat(40));
     console.log('✨ XtPay SEEDING COMPLETE ✨');
