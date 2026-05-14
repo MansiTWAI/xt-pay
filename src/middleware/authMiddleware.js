@@ -1,29 +1,102 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+
+// ============================================
+// PROTECT ROUTES MIDDLEWARE
+// ============================================
+
 const protect = async (req, res, next) => {
+
   try {
+
     let token;
 
-    if (req.headers.authorization?.startsWith('Bearer')) {
+    // =========================
+    // CHECK AUTH HEADER
+    // =========================
+
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer ')
+    ) {
+
+      // Extract token
       token = req.headers.authorization.split(' ')[1];
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      req.user = await User.findById(decoded.id).select('-password');
-
-      if (!req.user) {
-        return res.status(401).json({ message: 'User not found' });
-      }
-
-      return next();
     }
 
-    res.status(401).json({ message: 'No token provided' });
+    // =========================
+    // TOKEN NOT FOUND
+    // =========================
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: 'No token provided'
+      });
+    }
+
+    // =========================
+    // VERIFY TOKEN
+    // =========================
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    // =========================
+    // FIND USER
+    // =========================
+
+    const user = await User.findById(decoded.id)
+      .select('-password');
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // =========================
+    // ATTACH USER
+    // =========================
+
+    req.user = user;
+
+    next();
 
   } catch (error) {
-    res.status(401).json({ message: 'Token failed' });
+
+    console.error('💥 Auth Middleware Error:', error.message);
+
+    // JWT Expired
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Token expired'
+      });
+    }
+
+    // Invalid JWT
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token'
+      });
+    }
+
+    // Generic Error
+    return res.status(401).json({
+      success: false,
+      message: 'Authorization failed'
+    });
   }
 };
 
-module.exports = { protect };
+
+module.exports = {
+  protect
+};

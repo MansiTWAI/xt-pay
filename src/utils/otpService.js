@@ -4,19 +4,12 @@ const axios = require('axios');
  * SEND OTP
  */
 const sendOTP = async (phone) => {
-  // If in development mode, we don't actually need to call MSG91 
-  // if we plan to use the static 6-digit bypass.
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[DEV] OTP request for ${phone}. Use 123456 to verify.`);
-    return { type: "success", message: "Development Mode: SMS not sent. Use 123456" };
-  }
-
   try {
     const response = await axios.post(
       'https://api.msg91.com/api/v5/otp',
       {
         template_id: process.env.MSG91_TEMPLATE_ID,
-        mobile: `91${phone}`,
+        mobile: `91${phone}`, 
         authkey: process.env.MSG91_AUTH_KEY,
       },
       {
@@ -30,7 +23,7 @@ const sendOTP = async (phone) => {
   } catch (error) {
     const msg91Error = error.response?.data?.message || error.message;
     console.error("MSG91_SEND_FAILURE:", msg91Error);
-    throw new Error(`OTP Send Failed: ${msg91Error}`);
+    return { type: 'error', message: `OTP Send Failed: ${msg91Error}` };
   }
 };
 
@@ -38,12 +31,8 @@ const sendOTP = async (phone) => {
  * VERIFY OTP
  */
 const verifyOTP = async (phone, otp) => {
-  // ✅ 6-DIGIT STATIC BYPASS
-  // This allows you to use '123456' in Postman without calling MSG91
-  if (otp === '123456') {
-    console.log(`[DEV] Static OTP bypass used for ${phone}`);
-    return { type: 'success', message: 'Static OTP verified successfully' };
-  }
+  // 1. FORCE CONVERT TO STRING (Critical: Prevent numeric mismatch)
+  const otpStr = otp.toString();
 
   try {
     const response = await axios.get(
@@ -51,8 +40,9 @@ const verifyOTP = async (phone, otp) => {
       {
         params: {
           mobile: `91${phone}`,
-          otp: otp,
-          authkey: process.env.MSG91_AUTH_KEY
+          otp: otpStr,
+          authkey: process.env.MSG91_AUTH_KEY,
+          otp_length: 4,
         }
       }
     );
@@ -61,6 +51,7 @@ const verifyOTP = async (phone, otp) => {
     return response.data;
 
   } catch (error) {
+    // Check if MSG91 specifically returned "OTP not match"
     const msg91Error = error.response?.data?.message || "Invalid OTP";
     console.error("MSG91_VERIFY_FAILURE:", msg91Error);
     
