@@ -7,7 +7,7 @@ const swaggerUi = require("swagger-ui-express");
 // Import routes
 const authRoutes = require("./src/routes/authRoutes");
 const txnRoutes = require("./src/routes/txnRoutes");
-const walletRoutes = require("./src/routes/walletRoutes"); // New Routes
+const billRoutes = require("./src/routes/billRoutes");
 
 let swaggerDocument = {};
 try {
@@ -32,7 +32,7 @@ app.get("/", (req, res) => {
 // App Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", txnRoutes);
-app.use("/api/wallet", walletRoutes); 
+app.use("/api/bills", billRoutes);
 app.use("/api/dashboard", require("./src/routes/dashboardRoutes"));
 
 const PORT = process.env.PORT || 5000;
